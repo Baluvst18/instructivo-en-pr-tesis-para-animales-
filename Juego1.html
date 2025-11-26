@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>BIOMECHAPETS — Arma la Prótesis Correcta</title>
+<style>
+  :root{
+    --verde-1:#eaf7ef;
+    --verde-2:#c7ecd7;
+    --verde-3:#7fc99a;
+    --verde-4:#2f7a55;
+    --texto:#20382f;
+    --card-bg:#ffffff;
+    --muted:#556b60;
+    --accent:#e6f7ee;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family:Inter, "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    background: linear-gradient(180deg,var(--verde-1), #fbfffb);
+    color:var(--texto);
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+  }
+
+  header{
+    background: linear-gradient(90deg,var(--verde-4), #236044);
+    color:white;
+    padding:20px;
+    text-align:center;
+    font-weight:700;
+    letter-spacing:1px;
+    box-shadow:0 6px 18px rgba(34,70,52,0.12);
+    font-size:26px;
+  }
+
+  .container{
+    max-width:980px;
+    margin:26px auto;
+    padding:16px;
+  }
+
+  .intro{
+    background:var(--card-bg);
+    border-radius:14px;
+    padding:20px;
+    box-shadow:0 8px 24px rgba(20,60,40,0.06);
+    text-align:center;
+  }
+
+  .intro h1{
+    margin:6px 0 6px;
+    color:var(--verde-4);
+    font-size:22px;
+  }
+  .intro p{color:var(--muted); margin:8px auto; max-width:780px; line-height:1.45}
+  .btn {
+    display:inline-block;
+    background:var(--verde-3);
+    color:white;
+    padding:12px 20px;
+    border-radius:10px;
+    border:none;
+    cursor:pointer;
+    font-weight:700;
+    margin-top:12px;
+    transition:transform .12s ease, box-shadow .12s;
+  }
+  .btn:hover{transform:translateY(-3px); box-shadow:0 10px 20px rgba(47,122,85,0.14)}
+  .btn.ghost{background:transparent;color:var(--verde-4); border:2px solid rgba(47,122,85,0.12)}
+
+  /* game area */
+  #game {
+    display:none;
+    margin-top:18px;
+  }
+
+  .stage {
+    display:grid;
+    grid-template-columns: 1fr 420px;
+    gap:20px;
+    align-items:start;
+  }
+
+  .card {
+    background:var(--card-bg);
+    border-radius:14px;
+    padding:18px;
+    box-shadow:0 8px 24px rgba(20,60,40,0.06);
+  }
+
+  .pet-visual {
+    text-align:center;
+    padding:10px;
+  }
+  .pet-visual img{
+    width:100%;
+    max-width:360px;
+    height:260px;
+    object-fit:cover;
+    border-radius:10px;
+    display:block;
+    margin:0 auto 12px;
+    box-shadow:0 8px 20px rgba(10,40,30,0.06);
+    background:var(--accent);
+  }
+  .pet-meta h2{margin:6px 0; color:var(--verde-4)}
+  .pet-meta p{color:var(--muted); margin:6px 0 0; line-height:1.4}
+
+  /* options */
+  .options{display:grid; gap:12px; margin-top:12px;}
+  .option{
+    display:flex;
+    gap:12px;
+    align-items:flex-start;
+    padding:12px;
+    border-radius:10px;
+    border:1px solid rgba(45,60,50,0.06);
+    background:linear-gradient(180deg,#fff,#fbfffd);
+    cursor:pointer;
+    transition:box-shadow .12s ease, transform .08s;
+  }
+  .option:hover{transform:translateY(-4px); box-shadow:0 8px 18px rgba(35,120,80,0.06)}
+  .option input{margin-top:6px}
+  .option .info{flex:1}
+  .option .info b{display:block; color:var(--verde-4)}
+  .option .info small{display:block; color:var(--muted); margin-top:6px}
+
+  /* side panel */
+  .side {
+    position:sticky;
+    top:24px;
+    align-self:start;
+  }
+  .side .card{padding:18px}
+  .progress {
+    margin-bottom:12px;
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  .bar {
+    flex:1;
+    height:12px;
+    background:linear-gradient(90deg,#f0faf4,#eef8ee);
+    border-radius:999px;
+    overflow:hidden;
+    border:1px solid rgba(0,0,0,0.03);
+  }
+  .bar > i{
+    display:block;
+    height:100%;
+    width:0%;
+    background:linear-gradient(90deg,var(--verde-3),var(--verde-4));
+    transition:width .45s cubic-bezier(.2,.9,.2,1);
+  }
+  .score{font-weight:700; color:var(--verde-4)}
+
+  .feedback{margin-top:10px; min-height:46px}
+  .feedback .ok{color:#2ecc71; font-weight:700}
+  .feedback .bad{color:#e74c3c; font-weight:700}
+  .prosthesis-details{margin-top:12px; background:#fbfffb; padding:12px; border-radius:8px; border:1px solid rgba(34,90,60,0.06)}
+  .prosthesis-details h4{margin:0 0 6px; color:var(--verde-4)}
+
+  /* final screen */
+  #final {display:none; text-align:center; margin-top:20px}
+  #final .results{display:inline-block; text-align:left; background:var(--card-bg); padding:18px; border-radius:12px; box-shadow:0 8px 24px rgba(20,60,40,0.06)}
+  #final .results ul{padding-left:18px; margin:10px 0}
+  #final .results li{margin:8px 0}
+
+  /* responsive */
+  @media (max-width:960px){
+    .stage{grid-template-columns:1fr; }
+    .pet-visual img{height:240px}
+    .side{position:static}
+  }
+
+  footer{margin:28px 0 80px; text-align:center; color:var(--muted); font-size:13px}
+  .credit{font-size:12px; color:#345943; margin-top:8px}
+</style>
+</head>
+<body>
+  <header>BIOMECHAPETS</header>
+
+  <main class="container" role="main">
+    <section class="intro card" aria-labelledby="titulo">
+      <h1 id="titulo">🦮 Arma la Prótesis Correcta — animales domésticos</h1>
+      <p>
+        Juego educativo: cada caso muestra una mascota doméstica con una condición realista.
+        Tu tarea: elegir la opción de prótesis/adaptación más adecuada. Después de comprobar, verás una explicación técnica y cuidados recomendados.
+      </p>
+      <div>
+        <button class="btn" id="startBtn">Comenzar</button>
+        <a href="Juegos.html" class="btn ghost" title="Volver">⬅ Volver al menú</a>
+      </div>
+      <div class="credit" id="imageCredits" aria-hidden="true"></div>
+    </section>
+
+    <!-- GAME -->
+    <section id="game" class="container">
+      <div class="stage">
+        <!-- main card -->
+        <div class="card">
+          <div class="pet-visual">
+            <img id="petImage" src="" alt="Foto de la mascota">
+          </div>
+
+          <div class="pet-meta">
+            <h2 id="petName">Nombre (Especie)</h2>
+            <p id="petDesc">Descripción clínica breve.</p>
+          </div>
+
+          <div class="options" id="optionsList" role="list">
+            <!-- options injected here -->
+          </div>
+
+          <div style="display:flex;gap:12px;margin-top:12px;align-items:center;">
+            <button class="btn" id="checkBtn">Comprobar</button>
+            <button class="btn ghost" id="skipBtn" title="Saltar caso" style="display:none">Omitir</button>
+            <div style="margin-left:auto;color:var(--muted);font-size:13px">Caso <span id="caseNum">1</span>/<span id="caseTotal">5</span></div>
+          </div>
+
+          <div id="afterAction" style="margin-top:14px"></div>
+        </div>
+
+        <!-- side panel -->
+        <aside class="side">
+          <div class="card">
+            <div class="progress" aria-hidden="true">
+              <div style="font-size:13px">Progreso</div>
+              <div class="bar" aria-hidden="true"><i id="progressBar"></i></div>
+            </div>
+
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div>Score</div>
+              <div class="score" id="score">0</div>
+            </div>
+
+            <div class="feedback" id="feedback" aria-live="polite"></div>
+
+            <div class="prosthesis-details" id="prosthesisInfo" style="display:none">
+              <h4>Detalles de la prótesis</h4>
+              <div id="prosthesisText"></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- final summary -->
+    <section id="final" class="container">
+      <div class="results card">
+        <h2>Resultados</h2>
+        <p id="finalMessage"></p>
+        <ul id="breakdown"></ul>
+        <div style="display:flex;gap:10px;justify-content:center;margin-top:12px">
+          <button class="btn" id="retry">Volver a intentar</button>
+          <a href="Juega y aprende.html" class="btn ghost">Volver al menú</a>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div>🐾 BiomechaPets — guía educativa sobre prótesis para mascotas domésticas</div>
+    </footer>
+  </main>
+
+<script>
+/* ===== Datos del juego: casos con opciones, respuesta correcta y explicación ----- */
+const cases = [
+  {
+    id: "perro1",
+    name: "Max — Perro (Labrador)",
+    species: "Perro",
+    desc: "Amputación parcial del miembro anterior derecho por accidente. 28 kg. Muy activo, le gusta correr y nadar.",
+    image: "https://upload.wikimedia.org/wikipedia/commons/4/43/Cute_dog.jpg",
+    options: [
+      {
+        id:"a",
+        title:"Prótesis delantera de carbono con suspensión elástica",
+        short:"Ligera, restitución de paso y absorción de impacto",
+        details:"Material: fibra de carbono; uso: perros activos. Ventajas: muy ligera, devuelve impulso en la fase de apoyo. Cuidados: revisiones periódicas de ajuste y limpieza de la interfaz de silicona."
+      },
+      {
+        id:"b",
+        title:"Prótesis transtibial rígida",
+        short:"Diseño rígido para soporte pesado",
+        details:"Material: aluminio y polímeros; uso: animales con alta carga. Menos indicada para perros muy activos por menor amortiguación."
+      },
+      {
+        id:"c",
+        title:"Silla de ruedas posterior",
+        short:"Soporte para extremidades traseras",
+        details:"Buena para lesiones posteriores; no indicada para amputaciones anteriores que requieren soporte en miembros delanteros."
+      },
+      {
+        id:"d",
+        title:"Férula inmovilizadora temporal",
+        short:"Solución temporal post-operatoria",
+        details:"Útil corto plazo, no devuelve movilidad funcional completa en amputaciones."
+      }
+    ],
+    correct: "Prótesis delantera de carbono con suspensión elástica"
+  },
+
+  {
+    id: "gato1",
+    name: "Luna — Gata doméstica",
+    species: "Gato",
+    desc: "Malformación congénita en extremidad trasera izquierda. Tamaño pequeño, gatos requieren ligereza y flexibilidad.",
+    image: "https://upload.wikimedia.org/wikipedia/commons/7/74/A-Cat.jpg",
+    options: [
+      {
+        id:"a",
+        title:"Prótesis trasera de silicona flexible",
+        short:"Confort y adaptabilidad al movimiento felino",
+        details:"Material: silicona médica y núcleo interno flexible; ideal para gatos por bajo peso y rango de movimiento. Requiere ajuste personalizado."
+      },
+      {
+        id:"b",
+        title:"Prótesis trasera de titanio articulada",
+        short:"Muy resistente y articulada",
+        details:"Material: titanio; fuerte pero más pesada. En gatos, suele ser excesiva por su peso relativo."
+      },
+      {
+        id:"c",
+        title:"Silla de ruedas mini felina",
+        short:"Soporte en casos de parálisis posterior",
+        details:"Útil para gatos con parálisis real; para malformaciones leves, la silla limita la capacidad natural de trepar."
+      },
+      {
+        id:"d",
+        title:"Collar ortopédico de estabilización",
+        short:"Inmoviliza la columna/cervicales",
+        details:"No es solución para una prótesis de miembro; es una medida de soporte para otras condiciones."
+      }
+    ],
+    correct: "Prótesis trasera de silicona flexible"
+  },
+
+  {
+    id: "conejo1",
+    name: "Toby — Conejo enano",
+    species: "Conejo",
+    desc: "Lesión vertebral: pérdida parcial de movilidad en miembros posteriores. Sensible a presión y al calor.",
+    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b4/Bunny_bunnies_rabbits.jpg/960px-Bunny_bunnies_rabbits.jpg",
+    options: [
+      {
+        id:"a",
+        title:"Silla de ruedas ligera para pequeños mamíferos",
+        short:"Ruedas y arnés para evitar rozaduras",
+        details:"Diseñada para conejos y cobayas. Reduce presión sobre columna y permite movilidad. Requiere ajustes para evitar rozaduras e higiene diaria."
+      },
+      {
+        id:"b",
+        title:"Prótesis posterior rígida",
+        short:"No adecuada por peso y perfil del animal",
+        details:"Prótesis rígidas suelen ser pesadas y pueden lesionarle la piel; para conejos se prefieren soportes con ruedas o arneses."
+      },
+      {
+        id:"c",
+        title:"Férula de inmovilización",
+        short:"Inmoviliza temporalmente",
+        details:"Útil en fracturas que requieren inmovilización, pero no devuelve movilidad si hay daño neurológico."
+      },
+      {
+        id:"d",
+        title:"Arnés pélvico de soporte",
+        short:"Soporte humano para levantar y ayudar al animal",
+        details:"Complementario; para movilidad diaria la silla de ruedas suele ser la mejor opción funcional."
+      }
+    ],
+    correct: "Silla de ruedas ligera para pequeños mamíferos"
+  },
+
+  {
+    id: "loro1",
+    name: "Kiwi — Loro amazónico",
+    species: "Ave (Loro)",
+    desc: "Pérdida de una pata. Necesita ayuda para posarse y mantener equilibrio sin generar sobrecarga en la otra extremidad.",
+    image: "https://upload.wikimedia.org/wikipedia/commons/5/57/Portrait_of_Yellow-headed_Amazon_Parrot.jpg",
+    options: [
+      {
+        id:"a",
+        title:"Soporte posadero ergonómico",
+        short:"Posadero con forma y textura para equilibrio",
+        details:"Un posadero adaptado evita sobrecarga en la pata sana y permite que el ave descanse de forma segura. Se fabrican con revestimiento blando."
+      },
+      {
+        id:"b",
+        title:"Prótesis trasera metálica",
+        short:"Prótesis rígida para aves",
+        details:"Algunas aves adaptan prótesis, pero se necesita diseño a medida y mucho seguimiento; no siempre es la primera opción."
+      },
+      {
+        id:"c",
+        title:"Silla de soporte para aves",
+        short:"Andador tipo arnés",
+        details:"Poco práctica para aves; mejor usar posaderos y cambios de ambiente adaptados."
+      },
+      {
+        id:"d",
+        title:"Prótesis de ala parcial",
+        short:"Para lesiones en las alas",
+        details:"No indicada si la lesión es de la pata; la intervención correcta es el posadero y fisioterapia."
+      }
+    ],
+    correct: "Soporte posadero ergonómico"
+  },
+
+  {
+    id: "caballo1",
+    name: "Milo — Caballo miniatura",
+    species: "Caballo (miniatura)",
+    desc: "Amputación parcial en miembro anterior. Peso ~90 kg; requiere prótesis que absorba impactos y distribuya peso.",
+    image: "https://upload.wikimedia.org/wikipedia/commons/7/76/Foal.jpg",
+    options: [
+      {
+        id:"a",
+        title:"Prótesis equina de fibra de vidrio con amortiguación",
+        short:"Diseñada para carga y absorción",
+        details:"Material: fibra de vidrio/composite y almohadillas; soporte para carga dinámica, indicada para caballos de trabajo o paseo."
+      },
+      {
+        id:"b",
+        title:"Silla ortopédica para caballos",
+        short:"Especial para inmovilización",
+        details:"Útil en lesiones temporales; no reemplaza una prótesis bien diseñada para la marcha."
+      },
+      {
+        id:"c",
+        title:"Bota protectora rígida",
+        short:"Protección superficial",
+        details:"Protege contra abrasiones pero no sustituye una prótesis que soporte peso."
+      },
+      {
+        id:"d",
+        title:"Férula temporal de aluminio",
+        short:"Solución de emergencia",
+        details:"Temporal; para uso inmediato post-lesión mientras se planifica una prótesis definitiva."
+      }
+    ],
+    correct: "Prótesis equina de fibra de vidrio con amortiguación"
+  }
+];
+
+/* estado */
+let index = 0;
+let score = 0;
+const total = cases.length;
+document.getElementById('caseTotal').textContent = total;
+
+/* DOM refs */
+const startBtn = document.getElementById('startBtn');
+const gameSec = document.getElementById('game');
+const petImage = document.getElementById('petImage');
+const petName = document.getElementById('petName');
+const petDesc = document.getElementById('petDesc');
+const optionsList = document.getElementById('optionsList');
+const checkBtn = document.getElementById('checkBtn');
+const feedback = document.getElementById('feedback');
+const prosthesisInfo = document.getElementById('prosthesisInfo');
+const prosthesisText = document.getElementById('prosthesisText');
+const progressBar = document.getElementById('progressBar');
+const scoreEl = document.getElementById('score');
+const caseNum = document.getElementById('caseNum');
+const afterAction = document.getElementById('afterAction');
+const finalSec = document.getElementById('final');
+const finalMessage = document.getElementById('finalMessage');
+const breakdown = document.getElementById('breakdown');
+const retryBtn = document.getElementById('retry');
+
+/* historial para detalles finales */
+const history = [];
+
+/* arrancar */
+startBtn.addEventListener('click', () => {
+  document.querySelector('.intro').style.display = 'none';
+  gameSec.style.display = 'block';
+  index = 0; score = 0;
+  loadCase();
+  updateProgress();
+});
+
+/* carga caso actual */
+function loadCase(){
+  const c = cases[index];
+  petImage.src = c.image;
+  petImage.alt = c.name + ' — ' + c.species;
+  petName.textContent = c.name;
+  petDesc.textContent = c.desc;
+  caseNum.textContent = index + 1;
+  prosthesisInfo.style.display = 'none';
+  prosthesisText.textContent = '';
+  feedback.innerHTML = '';
+
+  // opciones como tarjetas
+  optionsList.innerHTML = '';
+  c.options.forEach((opt, i) => {
+    const optEl = document.createElement('label');
+    optEl.className = 'option';
+    optEl.setAttribute('role','radio');
+    optEl.innerHTML = `
+      <input type="radio" name="choice" value="${opt.title}" aria-label="${opt.title}" ${i===0? '': ''}>
+      <div class="info">
+        <b>${opt.title}</b>
+        <small>${opt.short}</small>
+      </div>
+    `;
+    optEl.addEventListener('click', () => {
+      // seleccionar el radio manualmente
+      const r = optEl.querySelector('input[type=radio]');
+      r.checked = true;
+      // highlight visual
+      document.querySelectorAll('.option').forEach(o => o.style.borderColor = 'rgba(45,60,50,0.06)');
+      optEl.style.borderColor = 'rgba(47,122,85,0.17)';
+    });
+    optionsList.appendChild(optEl);
+  });
+
+  // scroll al top de tarjeta en móvil para visibilidad
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* comprobar respuesta */
+checkBtn.addEventListener('click', () => {
+  const selectedInput = document.querySelector('input[name="choice"]:checked');
+  if(!selectedInput){
+    feedback.innerHTML = `<div class="bad">⚠️ Por favor selecciona una opción.</div>`;
+    return;
+  }
+  const choice = selectedInput.value;
+  const c = cases[index];
+
+  const isCorrect = choice === c.correct;
+  if(isCorrect){
+    feedback.innerHTML = `<div class="ok">✅ Correcto — ${c.correct}.</div>`;
+    score++;
+  } else {
+    feedback.innerHTML = `<div class="bad">❌ Incorrecto — la opción recomendada es: <strong>${c.correct}</strong>.</div>`;
+  }
+
+  // mostrar detalles de la prótesis seleccionada y la correcta
+  const selectedOpt = c.options.find(o => o.title === choice);
+  const correctOpt = c.options.find(o => o.title === c.correct);
+
+  const detailsHtml = `
+    <div><strong>Tu elección:</strong> ${selectedOpt.title}<br><small>${selectedOpt.details}</small></div>
+    <hr style="margin:10px 0">
+    <div><strong>Recomendación:</strong> ${correctOpt.title}<br><small>${correctOpt.details}</small></div>
+    <div style="margin-top:8px;font-size:13px;color:var(--muted)">Consejo: consulta siempre con un especialista en prótesis veterinarias para valoración y pruebas de ajuste.</div>
+  `;
+  prosthesisText.innerHTML = detailsHtml;
+  prosthesisInfo.style.display = 'block';
+
+  // guardar en historial para el resumen
+  history.push({
+    caseId: c.id,
+    name: c.name,
+    chosen: selectedOpt.title,
+    correct: c.correct,
+    explanation: correctOpt.details,
+    wasCorrect: isCorrect
+  });
+
+  // desactivar opciones y preparar siguiente acción
+  document.querySelectorAll('input[name="choice"]').forEach(i => i.disabled = true);
+  checkBtn.textContent = index === total - 1 ? 'Ver resultados' : 'Siguiente caso';
+  // Cambiamos la acción del botón:
+  checkBtn.onclick = advance;
+  // actualizar score/progress
+  scoreEl.textContent = score;
+  updateProgress();
+});
+
+/* avance de caso o mostrar resultados */
+function advance(){
+  index++;
+  if(index < total){
+    loadCase();
+    checkBtn.textContent = 'Comprobar';
+    checkBtn.onclick = null; // volver a listener normal agregado
+    checkBtn.addEventListener('click', checkHandlerOnce);
+  } else {
+    showFinal();
+  }
+}
+
+/* helper: we want to attach the check handler in a way we can remove when we replace it — create wrapper */
+function checkHandlerOnce(){
+  // This function is a thin wrapper to call click logic above
+  // But the actual logic is attached in eventListener earlier; to keep simple, just call the same handler:
+  // (We won't add duplicate listeners because we remove/replace above.)
+}
+
+/* update progress bar */
+function updateProgress(){
+  const pct = Math.round((history.length / total) * 100);
+  progressBar.style.width = pct + '%';
+}
+
+/* show final results */
+function showFinal(){
+  document.getElementById('game').style.display = 'none';
+  finalSec.style.display = 'block';
+  finalMessage.textContent = `Has acertado ${score} de ${total} casos.`;
+  breakdown.innerHTML = '';
+  history.forEach(h => {
+    const li = document.createElement('li');
+    li.innerHTML = `<strong>${h.name}</strong> — Tu elección: ${h.chosen} — Recomendado: ${h.correct} ${h.wasCorrect ? '✅' : '❌' }<br><small style="color:#4b6b5b">${h.explanation}</small>`;
+    breakdown.appendChild(li);
+  });
+}
+
+/* retry */
+retryBtn.addEventListener('click', () => {
+  index = 0; score = 0; history.length = 0;
+  finalSec.style.display = 'none';
+  document.querySelector('.intro').style.display = 'none';
+  document.getElementById('game').style.display = 'block';
+  loadCase();
+  updateProgress();
+  scoreEl.textContent = '0';
+});
+
+/* small: make sure initial "check" button uses the block handler */
+checkBtn.addEventListener('click', () => {
+  // this handler intentionally left blank because click logic is handled above via the same element
+});
+
+/* initialize credits text (sources) — visible small */
+document.getElementById('imageCredits').innerHTML = "Imágenes: Wikimedia Commons (uso permitido según licencia).";
+
+/* Accessibility: allow keyboard selection of options (space/enter) */
+document.addEventListener('keydown', (e) => {
+  if(gameSec.style.display === 'block' && (e.key === 'Enter' || e.key === ' ')){
+    const active = document.activeElement;
+    if(active && active.tagName.toLowerCase() === 'label') active.click();
+  }
+});
+</script>
+</body>
+</html>

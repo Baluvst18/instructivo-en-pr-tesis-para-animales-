@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atrapa al Animal 🐾 - Ultra Desafío</title>
+<style>
+:root{
+  --bg:#f0f4f2;
+  --primary:#2c7a57;
+  --secondary:#67b48f;
+  --accent:#a9e5b1;
+  --text:#1c3e2b;
+  --card:#ffffff;
+  --muted:#556b60;
+}
+*{box-sizing:border-box;}
+body{
+  margin:0;
+  font-family:'Inter',sans-serif;
+  background:linear-gradient(180deg,var(--bg),#e6f7ed);
+  color:var(--text);
+}
+header{
+  background:linear-gradient(90deg,var(--primary),var(--secondary));
+  color:white;
+  text-align:center;
+  font-size:28px;
+  padding:20px;
+  font-weight:700;
+  letter-spacing:1px;
+  box-shadow:0 6px 15px rgba(0,0,0,0.1);
+  position:sticky;
+  top:0;
+  z-index:1000;
+}
+.container{
+  max-width:1000px;
+  margin:20px auto;
+  padding:16px;
+}
+.intro{
+  background:var(--card);
+  border-radius:16px;
+  padding:20px;
+  box-shadow:0 6px 20px rgba(0,0,0,0.05);
+  text-align:center;
+}
+.intro h1{
+  margin-bottom:10px;
+  color:var(--primary);
+  font-size:24px;
+}
+.intro p{
+  color:var(--muted);
+  line-height:1.5;
+  max-width:800px;
+  margin:auto;
+}
+.btn{
+  display:inline-block;
+  padding:12px 22px;
+  border-radius:12px;
+  border:none;
+  cursor:pointer;
+  font-weight:700;
+  margin:10px 6px 0;
+  transition:all .2s;
+  text-decoration:none;
+  color:white;
+}
+.btn-primary{background:var(--primary);}
+.btn-primary:hover{background:var(--secondary);}
+.btn-ghost{background:transparent;color:var(--primary);border:2px solid var(--primary);}
+.btn-ghost:hover{background:var(--primary);color:white;}
+#game{display:none;}
+#game-area{
+  position:relative;
+  width:100%;
+  height:450px;
+  background:linear-gradient(180deg,#dff7e4,#ffffff);
+  border-radius:16px;
+  overflow:hidden;
+  margin-top:20px;
+  box-shadow:0 6px 20px rgba(0,0,0,0.05);
+}
+.animal{
+  position:absolute;
+  border-radius:12px;
+  cursor:pointer;
+  transition: transform .2s;
+}
+.animal:hover{
+  transform:scale(1.3);
+}
+#scorePanel{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-top:15px;
+  font-weight:700;
+}
+#timer{
+  font-weight:700;
+  color:var(--secondary);
+}
+#level{
+  font-weight:700;
+  color:var(--primary);
+}
+#final{
+  display:none;
+  text-align:center;
+}
+#final h2{color:var(--primary);}
+#final p{font-weight:700;font-size:18px;margin-bottom:12px;}
+footer{text-align:center;margin:40px 0 20px;color:var(--muted);font-size:13px;}
+@keyframes confettiFall{
+  0%{transform:translateY(0) rotate(0);}
+  100%{transform:translateY(600px) rotate(360deg);}
+}
+.confetti{
+  position:absolute;
+  width:10px;
+  height:10px;
+  top:-10px;
+  animation:confettiFall linear infinite;
+  border-radius:3px;
+}
+</style>
+</head>
+<body>
+<header>Atrapa al Animal 🐾 - Ultra Desafío</header>
+<main class="container">
+<section class="intro card">
+<h1>🎮 ¡Atrapa al Animal Ultra!</h1>
+<p>Instrucciones: Haz clic en los animales que aparecen. Se moverán rápidamente, cambiarán de tamaño y a veces desaparecerán y reaparecerán. Cada nivel aumenta la velocidad y la cantidad de animales. ¡Demuestra tu reflejo y rompe tu récord!</p>
+<button class="btn btn-primary" id="startBtn">Comenzar Juego</button>
+<a href="Juegos.html" class="btn btn-ghost">⬅ Volver al menú</a>
+</section>
+
+<section id="game">
+  <div id="game-area"></div>
+
+  <!-- 🆕 Mensajes Divertidos -->
+  <div id="message" style="text-align:center;font-size:26px;color:#2c7a57;font-weight:800;margin-top:15px;min-height:40px;"></div>
+
+  <!-- 🆕 Datos de Animales -->
+  <div id="animal-info" style="text-align:center;font-size:20px;color:#14532d;font-weight:600;margin-top:10px;min-height:40px;"></div>
+
+  <div id="scorePanel">
+    <div>Score: <span id="score">0</span></div>
+    <div>Tiempo: <span id="timer">30</span>s</div>
+    <div>Nivel: <span id="level">1</span></div>
+  </div>
+</section>
+
+<section id="final" class="card">
+<h2>¡Juego Completado! 🎉</h2>
+<p id="finalScore"></p>
+<a href="Juegos.html" class="btn btn-primary">Volver al menú de juegos</a>
+<button class="btn btn-secondary" id="replayBtn" style="background:var(--secondary);">Volver a jugar</button>
+</section>
+
+<script>
+const animals = [
+ {name:'Perro Labrador', img:'https://http2.mlstatic.com/D_NQ_NP_2X_963759-CBT83434692429_032025-T.webp'},
+  {name:'Gato Siamés', img:'https://www.animalshealth.es/fileuploads/news/gato-patas-bionicas-italia-primera-operacionmesa-de-trabajo-115767724631.jpg'},
+  {name:'Conejo Enano', img:'https://cloudfront-eu-central-1.images.arcpublishing.com/prisaradio/KGKTBWWDXRMKJBICPP3XW2OCWE.jpg'},
+  {name:'Loro Amazónico', img:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRXtiyllAWPi1GBkVWKLBatrOoQXVdQ_-yxoQ&s'},
+  {name:'Caballo Miniatura', img:'https://img.lalr.co/cms/2023/08/15181018/Mini-horse.jpg'},
+  {name:'Hámster Dorado', img:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRlcsjhvGRAJnrmIzpBCw3a5eINENyqTHTFCg&s'},
+  {name:'Perro Beagle', img:'https://www.shutterstock.com/image-photo/disabled-beagle-dog-wearing-prosthetic-600nw-2411433463.jpg'},
+  {name:'Gato Persa', img:'https://imagenes.heraldo.es/files/image_1920_1080/uploads/imagenes/2010/06/25/_bionico_e5507c67.jpg'},
+  {name:'Cobaya', img:'https://mitiendademascotas.co/wp-content/uploads/2020/10/cobayo-peruano.jpg'},
+  {name:'Periquito Australiano', img:'https://www.zooplus.es/magazine/wp-content/uploads/2019/02/Wellensittichpaar.webp'},
+   {name:'Perro Bulldog', img:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSJcUHk554a66I07a0bh-YX76NdYOOP1WTaFw&s'},
+  {name:'Gato Maine Coon', img:'https://romeomascotas.com/wp-content/uploads/2016/07/Gatos-Maine-coon-Medellin-Antioquia.jpg'},
+  {name:'Conejo Blanco', img:'https://thumbs.dreamstime.com/b/conejo-blanco-del-beb%C3%A9-en-hierba-39774455.jpg'},
+  {name:'Loro Eclectus', img:'https://upload.wikimedia.org/wikipedia/commons/6/62/Eclectus_roratus_%28pair%29_-captive-8a.jpg'},
+  {name:'Caballo Shetland', img:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRfzRYuhHiDu7wnOj0razY9eynubpE7jIWqHQ&s'}
+];
+
+let score = 0;
+let timeLeft = 30;
+let level = 1;
+let speedFactor = 1;
+let spawnCount = 3;
+let timer;
+let animalInterval;
+let gameArea = document.getElementById('game-area');
+let startBtn = document.getElementById('startBtn');
+let gameSec = document.getElementById('game');
+let scoreEl = document.getElementById('score');
+let timerEl = document.getElementById('timer');
+let levelEl = document.getElementById('level');
+let finalSec = document.getElementById('final');
+let finalScoreEl = document.getElementById('finalScore');
+let replayBtn = document.getElementById('replayBtn');
+
+startBtn.addEventListener('click', startGame);
+replayBtn.addEventListener('click', startGame);
+
+function startGame(){
+  score = 0;
+  timeLeft = 30;
+  level = 1;
+  speedFactor = 1;
+  spawnCount = 3;
+  scoreEl.textContent = score;
+  timerEl.textContent = timeLeft;
+  levelEl.textContent = level;
+  finalSec.style.display='none';
+  document.querySelector('.intro').style.display='none';
+  gameSec.style.display='block';
+  gameArea.innerHTML='';
+
+  timer = setInterval(()=>{
+    timeLeft--;
+    timerEl.textContent = timeLeft;
+
+    if(timeLeft <=0){
+      clearInterval(timer);
+      clearInterval(animalInterval);
+      endGame();
+    }
+
+    if((30 - timeLeft) % 10 ===0 && timeLeft !==30){
+      speedFactor *=1.5;
+      spawnCount++;
+      level++;
+      levelEl.textContent = level;
+    }
+
+  },1000);
+
+  animalInterval = setInterval(updateAnimals, 50);
+}
+
+function updateAnimals(){
+  document.querySelectorAll('.animal').forEach(a=>{
+    let top = parseFloat(a.style.top);
+    let left = parseFloat(a.style.left);
+    let dx = parseFloat(a.dataset.dx);
+    let dy = parseFloat(a.dataset.dy);
+    top += dy;
+    left += dx;
+
+    if(top <0 || top + a.clientHeight > gameArea.clientHeight) a.dataset.dy = -dy;
+    if(left <0 || left + a.clientWidth > gameArea.clientWidth) a.dataset.dx = -dx;
+
+    a.style.top = Math.min(Math.max(0, top), gameArea.clientHeight - a.clientHeight)+'px';
+    a.style.left = Math.min(Math.max(0, left), gameArea.clientWidth - a.clientWidth)+'px';
+
+    if(Math.random()<0.05){
+      let newSize = Math.random()*40 + 50;
+      a.style.width = newSize+'px';
+      a.style.height = newSize+'px';
+    }
+
+    if(Math.random()<0.01){
+      a.style.top = Math.random()*(gameArea.clientHeight - a.clientHeight)+'px';
+      a.style.left = Math.random()*(gameArea.clientWidth - a.clientWidth)+'px';
+    }
+  });
+
+  while(document.querySelectorAll('.animal').length < spawnCount){
+    spawnAnimal();
+  }
+}
+
+// 🧠 Datos curiosos de animales
+const animalFacts = {
+  "Perro Labrador": "El Labrador es uno de los perros más inteligentes y amigables del mundo.",
+  "Gato Siamés": "Los gatos siameses fueron considerados sagrados en Tailandia.",
+  "Conejo Enano": "Los conejos enanos pueden saltar hasta un metro de altura.",
+  "Loro Amazónico": "Los loros amazónicos pueden imitar la voz humana con gran precisión.",
+  "Caballo Miniatura": "Aunque pequeños, los caballos miniatura pueden vivir hasta 35 años.",
+  "Hámster Dorado": "Los hámsteres almacenan comida en sus mejillas para comer después.",
+  "Perro Beagle": "Los beagles tienen uno de los mejores sentidos del olfato entre los perros.",
+  "Gato Persa": "Los gatos persas son tranquilos y muy sociables con los humanos.",
+  "Cobaya": "Las cobayas no producen vitamina C y deben obtenerla de su dieta.",
+  "Periquito Australiano": "Son aves muy sociables y pueden aprender palabras humanas.",
+  "Perro Bulldog": "El Bulldog es un símbolo de valentía y determinación.",
+  "Gato Maine Coon": "El Maine Coon es una de las razas de gatos más grandes del mundo.",
+  "Conejo Blanco": "Símbolo de pureza y buena suerte en muchas culturas.",
+  "Loro Eclectus": "El macho y la hembra del loro eclectus tienen colores totalmente distintos.",
+  "Caballo Shetland": "Son caballos pequeños pero increíblemente fuertes y resistentes."
+};
+
+function showAnimalInfo(animalName) {
+  const infoBox = document.getElementById('animal-info');
+  infoBox.textContent = `${animalName}: ${animalFacts[animalName] || "¡Dato curioso próximamente!"}`;
+}
+
+// 🆕 Mensajes divertidos al atrapar animales
+const funnyMessages = [
+  "🐾 ¡Qué reflejos felinos!",
+  "😂 ¡Ni los animales te ven venir!",
+  "🔥 ¡Eres una máquina cazadora!",
+  "💪 ¡Atrápalos a todos!",
+  "🎯 ¡Esa fue precisa!",
+  "🐕 ¡El animal no tuvo oportunidad!",
+  "🐦 ¡Eso voló... directo a tus puntos!",
+  "🏆 ¡Campeón del bosque!",
+  "🐇 ¡Rápido como un rayo!",
+  "🌟 ¡Nivel de cazador legendario!"
+];
+
+function showFunnyMessage() {
+  const messageBox = document.getElementById('message');
+  const randomMsg = funnyMessages[Math.floor(Math.random() * funnyMessages.length)];
+  messageBox.textContent = randomMsg;
+  messageBox.style.opacity = 1;
+  messageBox.style.transition = "opacity 1s";
+  setTimeout(() => messageBox.style.opacity = 0, 1500);
+}
+
+function spawnAnimal(){
+  let a = animals[Math.floor(Math.random()*animals.length)];
+  let animalEl = document.createElement('img');
+  let size = Math.random()*40 + 60;
+  animalEl.src = a.img;
+  animalEl.className='animal';
+  animalEl.style.width = size+'px';
+  animalEl.style.height = size+'px';
+  animalEl.style.top = Math.random()*(gameArea.clientHeight-size)+'px';
+  animalEl.style.left = Math.random()*(gameArea.clientWidth-size)+'px';
+  animalEl.dataset.dx = (Math.random()*2+1)*(Math.random()<0.5?-1:1)*speedFactor;
+  animalEl.dataset.dy = (Math.random()*2+1)*(Math.random()<0.5?-1:1)*speedFactor;
+  animalEl.addEventListener('click', ()=>{
+    score++;
+    scoreEl.textContent = score;
+    showConfetti();
+    showFunnyMessage();
+    showAnimalInfo(a.name); // 🆕 Muestra el dato curioso
+    animalEl.remove();
+  });
+  gameArea.appendChild(animalEl);
+}
+
+function endGame(){
+  gameSec.style.display='none';
+  finalSec.style.display='block';
+  finalScoreEl.textContent=`¡Has atrapado ${score} animales hasta nivel ${level}!`;
+  clearInterval(animalInterval);
+}
+
+function showConfetti(){
+  for(let i=0;i<20;i++){
+    const conf=document.createElement('div');
+    conf.className='confetti';
+    conf.style.left=Math.random()*window.innerWidth+'px';
+    conf.style.backgroundColor=`hsl(${Math.random()*360},70%,60%)`;
+    conf.style.animationDuration=(Math.random()*2+2)+'s';
+    conf.style.width=Math.random()*10+5+'px';
+    conf.style.height=conf.style.width;
+    document.body.appendChild(conf);
+    setTimeout(()=>conf.remove(),3000);
+  }
+}
+</script>
+</body>
+</html>

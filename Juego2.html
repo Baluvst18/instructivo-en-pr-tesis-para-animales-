@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Héroes con Patas 🐾 - Nivel Pro</title>
+<style>
+:root{
+  --bg:#f0f4f2;
+  --primary:#2c7a57;
+  --secondary:#67b48f;
+  --accent:#a9e5b1;
+  --text:#1c3e2b;
+  --card:#ffffff;
+  --muted:#556b60;
+}
+*{box-sizing:border-box;}
+body{
+  margin:0;
+  font-family:'Inter',sans-serif;
+  background:linear-gradient(180deg,var(--bg),#e6f7ed);
+  color:var(--text);
+}
+header{
+  background:linear-gradient(90deg,var(--primary),var(--secondary));
+  color:white;
+  text-align:center;
+  font-size:28px;
+  padding:20px;
+  font-weight:700;
+  letter-spacing:1px;
+  box-shadow:0 6px 15px rgba(0,0,0,0.1);
+  position:sticky;
+  top:0;
+  z-index:1000;
+}
+.container{
+  max-width:1000px;
+  margin:20px auto;
+  padding:16px;
+}
+.intro{
+  background:var(--card);
+  border-radius:16px;
+  padding:20px;
+  box-shadow:0 6px 20px rgba(0,0,0,0.05);
+  text-align:center;
+}
+.intro h1{
+  margin-bottom:10px;
+  color:var(--primary);
+  font-size:24px;
+}
+.intro p{
+  color:var(--muted);
+  line-height:1.5;
+  max-width:800px;
+  margin:auto;
+}
+.btn{
+  display:inline-block;
+  padding:12px 22px;
+  border-radius:12px;
+  border:none;
+  cursor:pointer;
+  font-weight:700;
+  margin:10px 6px 0;
+  transition:all .2s;
+  text-decoration:none;
+  color:white;
+}
+.btn-primary{background:var(--primary);}
+.btn-primary:hover{background:var(--secondary);}
+.btn-ghost{background:transparent;color:var(--primary);border:2px solid var(--primary);}
+.btn-ghost:hover{background:var(--primary);color:white;}
+
+#game{display:none;}
+.card{
+  background:var(--card);
+  border-radius:16px;
+  padding:20px;
+  box-shadow:0 6px 20px rgba(0,0,0,0.05);
+  margin-bottom:20px;
+}
+.question-img{
+  text-align:center;
+  margin-bottom:15px;
+}
+.question-img img{
+  max-width:100%;
+  border-radius:12px;
+  box-shadow:0 6px 18px rgba(0,0,0,0.06);
+}
+.question-text{
+  font-size:20px;
+  font-weight:600;
+  margin-bottom:12px;
+}
+.options{
+  display:grid;
+  gap:12px;
+}
+.option{
+  background:linear-gradient(180deg,#fff,#f7fff8);
+  padding:12px 16px;
+  border-radius:12px;
+  cursor:pointer;
+  transition:all .15s;
+  border:1px solid rgba(0,0,0,0.08);
+  display:flex;
+  align-items:center;
+}
+.option:hover{
+  transform:translateY(-2px);
+  box-shadow:0 6px 18px rgba(0,0,0,0.06);
+}
+.option input{margin-right:8px;}
+.feedback{
+  margin-top:12px;
+  font-weight:700;
+  min-height:40px;
+}
+.feedback.ok{color:#2ecc71;}
+.feedback.bad{color:#e74c3c;}
+.score-panel{
+  display:flex;
+  justify-content:space-between;
+  margin-top:15px;
+  font-weight:700;
+  align-items:center;
+}
+.progress-bar{
+  height:14px;
+  width:100%;
+  background:#e1f2e9;
+  border-radius:12px;
+  overflow:hidden;
+  margin-top:6px;
+}
+.progress-bar-inner{
+  height:100%;
+  width:0%;
+  background:linear-gradient(90deg,var(--secondary),var(--primary));
+  transition:width .4s;
+}
+#timer{
+  text-align:right;
+  font-weight:700;
+  margin-bottom:10px;
+  color:var(--secondary);
+}
+#final{
+  display:none;
+  text-align:center;
+}
+#final h2{color:var(--primary);}
+#final ul{text-align:left;margin-top:12px;}
+#final li{margin-bottom:10px;}
+footer{text-align:center;margin:40px 0 20px;color:var(--muted);font-size:13px;}
+
+/* Confetti */
+@keyframes confettiFall{
+  0%{transform:translateY(0) rotate(0);}
+  100%{transform:translateY(600px) rotate(360deg);}
+}
+.confetti{
+  position:absolute;
+  width:10px;
+  height:10px;
+  top:-10px;
+  animation:confettiFall linear infinite;
+  border-radius:3px;
+}
+</style>
+</head>
+<body>
+<header>Héroes con Patas 🐾 - Nivel Pro</header>
+<main class="container">
+<section class="intro card">
+<h1>🎮 Quiz Interactivo sobre Prótesis</h1>
+<p>Aprende cómo las prótesis ayudan a nuestros amigos animales. Responde correctamente y observa animaciones y sonidos educativos.</p>
+<button class="btn btn-primary" id="startBtn">Comenzar Juego</button>
+<a href="Juegos.html" class="btn btn-ghost">⬅ Volver al menú</a>
+</section>
+
+<section id="game">
+<div class="card">
+<div id="timer">Tiempo restante: <span id="time">20</span>s</div>
+<div class="question-img"><img id="qImg" src="" alt="Imagen del animal"></div>
+<div class="question-text" id="qText"></div>
+<div class="options" id="options"></div>
+<div class="feedback" id="feedback"></div>
+<div class="score-panel">
+<div>Score: <span id="score">0</span></div>
+<div>Pregunta <span id="qNum">1</span>/<span id="qTotal">10</span></div>
+</div>
+<div class="progress-bar"><div class="progress-bar-inner" id="progress"></div></div>
+<button class="btn btn-primary" id="nextBtn" style="margin-top:12px;">Siguiente</button>
+</div>
+</section>
+
+<section id="final" class="card">
+<h2>¡Juego Completado! 🎉</h2>
+<p id="finalScore"></p>
+<ul id="finalList"></ul>
+<button class="btn btn-primary" id="retryBtn">Volver a jugar</button>
+<a href="#" class="btn btn-ghost">Volver al menú de juegos</a>
+</section>
+</main>
+
+<audio id="correctSound" src="https://actions.google.com/sounds/v1/cartoon/clang_and_wobble.ogg"></audio>
+<audio id="wrongSound" src="https://actions.google.com/sounds/v1/cartoon/boing.ogg"></audio>
+
+<script>
+// Aquí van tus preguntas y lógica tal cual
+const questions = [
+  {
+    img:'https://upload.wikimedia.org/wikipedia/commons/4/43/Cute_dog.jpg',
+    question:'Max, un perro labrador, sufrió la amputación de su pata delantera derecha. ¿Qué prótesis es más adecuada?',
+    options:['Prótesis delantera ligera de carbono','Silla de ruedas posterior','Férula temporal','Prótesis trasera rígida'],
+    correct:'Prótesis delantera ligera de carbono',
+    details:'La prótesis ligera de carbono permite movilidad, absorción de impacto y es ideal para perros activos.'
+  },
+  {
+    img:'https://upload.wikimedia.org/wikipedia/commons/7/74/A-Cat.jpg',
+    question:'Luna, una gata doméstica, tiene una malformación en su pata trasera izquierda. ¿Qué opción es mejor?',
+    options:['Prótesis trasera flexible de silicona','Silla de ruedas mini felina','Collar ortopédico','Prótesis trasera rígida'],
+    correct:'Prótesis trasera flexible de silicona',
+    details:'Esta prótesis permite adaptabilidad y ligereza para gatos pequeños, facilitando movimiento natural.'
+  },
+  {
+    img:'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b4/Bunny_bunnies_rabbits.jpg/800px-Bunny_bunnies_rabbits.jpg',
+    question:'Toby, un conejo enano con lesión vertebral parcial. ¿Qué solución es más funcional?',
+    options:['Silla de ruedas ligera para pequeños mamíferos','Prótesis posterior rígida','Férula de inmovilización','Arnés pélvico de soporte'],
+    correct:'Silla de ruedas ligera para pequeños mamíferos',
+    details:'Permite movilidad sin presión excesiva sobre la columna y evita rozaduras.'
+  },
+  {
+    img:'https://upload.wikimedia.org/wikipedia/commons/5/57/Portrait_of_Yellow-headed_Amazon_Parrot.jpg',
+    question:'Kiwi, un loro amazónico, perdió una pata. ¿Qué ayuda es la correcta?',
+    options:['Soporte posadero ergonómico','Prótesis de ala','Silla de soporte','Prótesis trasera metálica'],
+    correct:'Soporte posadero ergonómico',
+    details:'El posadero adaptado evita sobrecarga en la pata sana y mantiene equilibrio.'
+  },
+  {
+    img:'https://upload.wikimedia.org/wikipedia/commons/7/76/Foal.jpg',
+    question:'Milo, un caballo miniatura, sufrió amputación parcial. ¿Qué prótesis es adecuada?',
+    options:['Prótesis equina de fibra de vidrio','Silla ortopédica','Bota protectora rígida','Férula temporal de aluminio'],
+    correct:'Prótesis equina de fibra de vidrio',
+    details:'Permite absorción de impactos y soporte de peso, ideal para caballos de paseo o trabajo.'
+  }
+];
+
+let current=0;
+let score=0;
+let timer;
+let timeLeft=20;
+document.getElementById('qTotal').textContent=questions.length;
+
+const startBtn=document.getElementById('startBtn');
+const game=document.getElementById('game');
+const qImg=document.getElementById('qImg');
+const qText=document.getElementById('qText');
+const optionsDiv=document.getElementById('options');
+const feedback=document.getElementById('feedback');
+const nextBtn=document.getElementById('nextBtn');
+const scoreEl=document.getElementById('score');
+const qNum=document.getElementById('qNum');
+const finalSec=document.getElementById('final');
+const finalScore=document.getElementById('finalScore');
+const finalList=document.getElementById('finalList');
+const progressBar=document.getElementById('progress');
+const timeEl=document.getElementById('time');
+const correctSound=document.getElementById('correctSound');
+const wrongSound=document.getElementById('wrongSound');
+const retryBtn=document.getElementById('retryBtn');
+
+const history=[];
+
+startBtn.addEventListener('click',()=>{
+  document.querySelector('.intro').style.display='none';
+  game.style.display='block';
+  loadQuestion();
+});
+
+retryBtn.addEventListener('click',()=>{
+  finalSec.style.display='none';
+  current=0;
+  score=0;
+  history.length=0;
+  scoreEl.textContent=score;
+  game.style.display='block';
+  loadQuestion();
+});
+
+function loadQuestion(){
+  const q=questions[current];
+  qImg.src=q.img;
+  qText.textContent=q.question;
+  optionsDiv.innerHTML='';
+  feedback.textContent='';
+  timeLeft=20;
+  timeEl.textContent=timeLeft;
+  clearInterval(timer);
+  timer=setInterval(()=>{
+    timeLeft--;
+    timeEl.textContent=timeLeft;
+    if(timeLeft<=0){
+      clearInterval(timer);
+      checkAnswer(null);
+    }
+  },1000);
+  q.options.forEach(opt=>{
+    const div=document.createElement('div');
+    div.className='option';
+    div.innerHTML=`<input type="radio" name="opt" value="${opt}"> ${opt}`;
+    div.addEventListener('click',()=>{
+      div.querySelector('input').checked=true;
+      document.querySelectorAll('.option').forEach(o=>o.style.borderColor='rgba(0,0,0,0.08)');
+      div.style.borderColor='#2c7a57';
+    });
+    optionsDiv.appendChild(div);
+  });
+  qNum.textContent=current+1;
+  nextBtn.style.display='none';
+}
+
+optionsDiv.addEventListener('click',()=>{nextBtn.style.display='block';});
+nextBtn.addEventListener('click',()=>{checkAnswer(document.querySelector('input[name="opt"]:checked')?.value);});
+
+function checkAnswer(selected){
+  clearInterval(timer);
+  const q=questions[current];
+  let choice=selected||'No respondido';
+  let correct=false;
+  if(choice===q.correct){
+    feedback.textContent='✅ Correcto!';
+    feedback.className='feedback ok';
+    score++;
+    scoreEl.textContent=score;
+    correct=true;
+    correctSound.play();
+    showConfetti();
+  } else{
+    feedback.textContent=`❌ Incorrecto. La opción correcta: ${q.correct}`;
+    feedback.className='feedback bad';
+    if(choice!=='No respondido') wrongSound.play();
+  }
+  history.push({question:q.question, choice, correct, details:q.details});
+  current++;
+  setTimeout(()=>{
+    if(current<questions.length){
+      loadQuestion();
+    } else{
+      showFinal();
+    }
+  },1500);
+}
+
+function showFinal(){
+  game.style.display='none';
+  finalSec.style.display='block';
+  finalScore.textContent=`Has acertado ${score} de ${questions.length} preguntas.`;
+  finalList.innerHTML='';
+  history.forEach(h=>{
+    const li=document.createElement('li');
+    li.innerHTML=`<strong>${h.question}</strong><br>Tu elección: ${h.choice} ${h.correct?'✅':'❌'}<br><small>${h.details}</small>`;
+    finalList.appendChild(li);
+  });
+}
+
+function showConfetti(){
+  for(let i=0;i<25;i++){
+    const conf=document.createElement('div');
+    conf.className='confetti';
+    conf.style.left=Math.random()*window.innerWidth+'px';
+    conf.style.backgroundColor=`hsl(${Math.random()*360},70%,60%)`;
+    conf.style.animationDuration=(Math.random()*2+2)+'s';
+    conf.style.width=Math.random()*10+5+'px';
+    conf.style.height=conf.style.width;
+    document.body.appendChild(conf);
+    setTimeout(()=>conf.remove(),3000);
+  }
+}
+</script>
+</body>
+</html>

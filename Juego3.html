@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Memorias de Animales 🐾</title>
+<style>
+:root{
+  --bg:#f0f4f2;
+  --primary:#2c7a57;
+  --secondary:#67b48f;
+  --accent:#a9e5b1;
+  --text:#1c3e2b;
+  --card:#ffffff;
+  --muted:#556b60;
+}
+*{box-sizing:border-box;}
+body{
+  margin:0;
+  font-family:'Inter',sans-serif;
+  background:linear-gradient(180deg,var(--bg),#e6f7ed);
+  color:var(--text);
+}
+header{
+  background:linear-gradient(90deg,var(--primary),var(--secondary));
+  color:white;
+  text-align:center;
+  font-size:28px;
+  padding:20px;
+  font-weight:700;
+  letter-spacing:1px;
+  box-shadow:0 6px 15px rgba(0,0,0,0.1);
+  position:sticky;
+  top:0;
+  z-index:1000;
+}
+.container{
+  max-width:1200px;
+  margin:20px auto;
+  padding:16px;
+  text-align:center;
+}
+.btn{
+  display:inline-block;
+  padding:12px 22px;
+  border-radius:12px;
+  border:none;
+  cursor:pointer;
+  font-weight:700;
+  margin:10px 6px 0;
+  transition:all .2s;
+  text-decoration:none;
+  color:white;
+}
+.btn-primary{background:var(--primary);}
+.btn-primary:hover{background:var(--secondary);}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(120px,1fr));
+  gap:12px;
+  margin-top:20px;
+}
+.card{
+  background:var(--card);
+  border-radius:16px;
+  cursor:pointer;
+  perspective:1000px;
+  position:relative;
+  height:120px;
+}
+.card-inner{
+  position:relative;
+  width:100%;
+  height:100%;
+  transition:transform .6s;
+  transform-style:preserve-3d;
+}
+.card.flipped .card-inner{transform:rotateY(180deg);}
+.card-front, .card-back{
+  position:absolute;
+  width:100%;
+  height:100%;
+  backface-visibility:hidden;
+  border-radius:16px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:32px;
+  font-weight:700;
+}
+.card-front{
+  background:var(--secondary);
+  color:white;
+}
+.card-back{
+  transform:rotateY(180deg);
+  background:var(--card);
+}
+.stats{
+  display:flex;
+  justify-content:center;
+  gap:20px;
+  margin-top:15px;
+  font-weight:700;
+  align-items:center;
+}
+.levels{
+  margin-top:12px;
+}
+#victory{
+  display:none;
+  margin-top:20px;
+}
+#victory h2{color:var(--primary);}
+footer{text-align:center;margin:40px 0 20px;color:var(--muted);font-size:13px;}
+@keyframes confettiFall{
+  0%{transform:translateY(0) rotate(0);}
+  100%{transform:translateY(600px) rotate(360deg);}
+}
+.confetti{
+  position:absolute;
+  width:10px;
+  height:10px;
+  top:-10px;
+  animation:confettiFall linear infinite;
+  border-radius:3px;
+}
+
+/* Caja de instrucciones */
+#instructions {
+  background: var(--card);
+  padding: 18px;
+  border-radius: 16px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  text-align: left;
+  margin-bottom: 20px;
+}
+#instructions h3 { color: var(--primary); margin-top: 0; }
+#instructions p { margin: 5px 0; }
+
+/* Ventana emergente de información */
+#infoBox {
+  display:none;
+  position:fixed;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  background:white;
+  border-radius:20px;
+  box-shadow:0 8px 25px rgba(0,0,0,0.2);
+  padding:20px;
+  text-align:center;
+  z-index:2000;
+  width:90%;
+  max-width:400px;
+}
+#infoBox img {
+  width:100%;
+  border-radius:12px;
+  margin-bottom:12px;
+}
+#infoBox h3 { margin:0; color:var(--primary); }
+#infoBox p { color:var(--muted); font-size:15px; }
+#infoBox button {
+  background:var(--primary);
+  color:white;
+  border:none;
+  padding:8px 16px;
+  border-radius:10px;
+  cursor:pointer;
+  margin-top:10px;
+}
+</style>
+</head>
+<body>
+<header>Memorias de Animales 🐾</header>
+<div class="container">
+
+  <!-- 🧾 Instrucciones -->
+  <div id="instructions">
+    <h3>Cómo jugar 🐾</h3>
+    <p>1️⃣ Haz clic en las tarjetas para voltearlas y encontrar las parejas iguales.</p>
+    <p>2️⃣ Cada vez que encuentres una pareja, aparecerá información sobre esa mascota.</p>
+    <p>3️⃣ ¡Completa todas las parejas lo más rápido posible!</p>
+  </div>
+
+  <div class="levels">
+    <button class="btn btn-primary" onclick="initLevel(6)">Nivel 6 Pares</button>
+    <button class="btn btn-primary" onclick="initLevel(10)">Nivel 10 Pares</button>
+    <button class="btn btn-primary" onclick="initLevel(15)">Nivel 15 Pares</button>
+    <a href="juegos.html" class="btn btn-primary">⬅ Volver a Juegos</a>
+  </div>
+
+  <div class="stats">
+    <div>Movimientos: <span id="score">0</span></div>
+    <div>Tiempo: <span id="timer">0</span>s</div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <div id="victory">
+    <h2>¡Felicidades! 🎉</h2>
+    <p>Has completado el nivel.</p>
+    <a href="juegos.html" class="btn btn-primary">Volver a Juegos</a>
+    <button class="btn btn-primary" onclick="restartLevel()">Jugar de nuevo</button>
+  </div>
+</div>
+
+<!-- Ventana emergente de información -->
+<div id="infoBox">
+  <img id="infoImg" src="" alt="">
+  <h3 id="infoName"></h3>
+  <p id="infoText"></p>
+  <button onclick="closeInfo()">Cerrar</button>
+</div>
+
+<audio id="correctSound" src="https://actions.google.com/sounds/v1/cartoon/clang_and_wobble.ogg"></audio>
+<audio id="wrongSound" src="https://actions.google.com/sounds/v1/cartoon/boing.ogg"></audio>
+
+<script>
+const animals=[
+  {name:'Perro Labrador', img:'https://http2.mlstatic.com/D_NQ_NP_2X_963759-CBT83434692429_032025-T.webp', info:'El Labrador es amigable, inteligente y muy juguetón. Ideal para familias y niños.'},
+  {name:'Gato Siamés', img:'https://www.animalshealth.es/fileuploads/news/gato-patas-bionicas-italia-primera-operacionmesa-de-trabajo-115767724631.jpg', info:'El Siamés es elegante y comunicativo, famoso por sus ojos azules intensos.'},
+  {name:'Conejo Enano', img:'https://cloudfront-eu-central-1.images.arcpublishing.com/prisaradio/KGKTBWWDXRMKJBICPP3XW2OCWE.jpg', info:'Pequeño y tierno, el conejo enano es muy sociable y fácil de cuidar.'},
+  {name:'Loro Amazónico', img:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRXtiyllAWPi1GBkVWKLBatrOoQXVdQ_-yxoQ&s', info:'Colorido y hablador, este loro destaca por su gran inteligencia.'},
+  {name:'Caballo Miniatura', img:'https://img.lalr.co/cms/2023/08/15181018/Mini-horse.jpg', info:'De tamaño pequeño pero gran corazón, el caballo miniatura es muy dócil.'},
+  {name:'Hámster Dorado', img:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRlcsjhvGRAJnrmIzpBCw3a5eINENyqTHTFCg&s', info:'Pequeño, curioso y muy limpio. Es una de las mascotas favoritas para niños.'},
+  {name:'Perro Beagle', img:'https://www.shutterstock.com/image-photo/disabled-beagle-dog-wearing-prosthetic-600nw-2411433463.jpg', info:'El Beagle es un perro cariñoso, curioso y con un olfato excepcional.'},
+  {name:'Gato Persa', img:'https://imagenes.heraldo.es/files/image_1920_1080/uploads/imagenes/2010/06/25/_bionico_e5507c67.jpg', info:'Tranquilo y peludo, el gato persa disfruta de ambientes calmados y cómodos.'},
+  {name:'Cobaya', img:'https://mitiendademascotas.co/wp-content/uploads/2020/10/cobayo-peruano.jpg', info:'La cobaya es sociable, cariñosa y disfruta de la compañía de otros animales.'},
+  {name:'Periquito Australiano', img:'https://www.zooplus.es/magazine/wp-content/uploads/2019/02/Wellensittichpaar.webp', info:'Alegre y colorido, el periquito australiano canta y se adapta fácilmente.'},
+  {name:'Perro Bulldog', img:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSJcUHk554a66I07a0bh-YX76NdYOOP1WTaFw&s', info:'El Bulldog es tranquilo y afectuoso, ideal para ambientes familiares.'},
+  {name:'Gato Maine Coon', img:'https://romeomascotas.com/wp-content/uploads/2016/07/Gatos-Maine-coon-Medellin-Antioquia.jpg', info:'Gigante y gentil, el Maine Coon es el gato doméstico más grande del mundo.'},
+  {name:'Conejo Blanco', img:'https://thumbs.dreamstime.com/b/conejo-blanco-del-beb%C3%A9-en-hierba-39774455.jpg', info:'Simpático y amistoso, el conejo blanco es símbolo de pureza y ternura.'},
+  {name:'Loro Eclectus', img:'https://upload.wikimedia.org/wikipedia/commons/6/62/Eclectus_roratus_%28pair%29_-captive-8a.jpg', info:'Famoso por sus colores brillantes y su capacidad de imitar voces humanas.'},
+  {name:'Caballo Shetland', img:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRfzRYuhHiDu7wnOj0razY9eynubpE7jIWqHQ&s', info:'Pequeño y fuerte, el Shetland es ideal para niños y tareas ligeras.'}
+];
+
+let currentLevel=0;
+let cardArray=[];
+let firstCard=null;
+let secondCard=null;
+let lockBoard=false;
+let score=0;
+let timer=0;
+let interval=null;
+
+const grid=document.getElementById('grid');
+const scoreEl=document.getElementById('score');
+const timerEl=document.getElementById('timer');
+const victory=document.getElementById('victory');
+const correctSound=document.getElementById('correctSound');
+const wrongSound=document.getElementById('wrongSound');
+const infoBox=document.getElementById('infoBox');
+const infoImg=document.getElementById('infoImg');
+const infoName=document.getElementById('infoName');
+const infoText=document.getElementById('infoText');
+
+function initLevel(level){
+  currentLevel=level;
+  victory.style.display='none';
+  score=0; scoreEl.textContent=score;
+  timer=0; timerEl.textContent=timer;
+  clearInterval(interval);
+  interval=setInterval(()=>{timer++; timerEl.textContent=timer;},1000);
+  firstCard=null; secondCard=null; lockBoard=false;
+
+  let shuffled=[...animals].sort(()=>0.5-Math.random());
+  let selected=shuffled.slice(0, level);
+  cardArray=[...selected, ...selected].sort(()=>0.5-Math.random());
+
+  grid.innerHTML='';
+  cardArray.forEach(animal=>{
+    const card=document.createElement('div');
+    card.classList.add('card');
+    card.dataset.animal=animal.name;
+    card.innerHTML=`
+      <div class="card-inner">
+        <div class="card-front">?</div>
+        <div class="card-back"><img src="${animal.img}" alt="${animal.name}" style="width:100%;height:100%;border-radius:12px;object-fit:cover;"></div>
+      </div>
+    `;
+    card.addEventListener('click',flipCard);
+    grid.appendChild(card);
+  });
+}
+
+function flipCard(){
+  if(lockBoard || this===firstCard) return;
+  this.classList.add('flipped');
+
+  if(!firstCard){
+    firstCard=this;
+  } else{
+    secondCard=this;
+    lockBoard=true;
+    setTimeout(checkMatch,700);
+  }
+}
+
+function checkMatch(){
+  if(firstCard.dataset.animal===secondCard.dataset.animal){
+    score++; scoreEl.textContent=score;
+    firstCard.removeEventListener('click',flipCard);
+    secondCard.removeEventListener('click',flipCard);
+    correctSound.play();
+    showConfetti();
+    showInfo(firstCard.dataset.animal);
+    if(score===cardArray.length/2){
+      clearInterval(interval);
+      victory.style.display='block';
+    }
+  } else{
+    firstCard.classList.remove('flipped');
+    secondCard.classList.remove('flipped');
+    wrongSound.play();
+  }
+  firstCard=null;
+  secondCard=null;
+  lockBoard=false;
+}
+
+function showInfo(animalName){
+  const a=animals.find(x=>x.name===animalName);
+  if(!a) return;
+  infoImg.src=a.img;
+  infoName.textContent=a.name;
+  infoText.textContent=a.info;
+  infoBox.style.display='block';
+}
+
+function closeInfo(){
+  infoBox.style.display='none';
+}
+
+function restartLevel(){
+  initLevel(currentLevel);
+}
+
+function showConfetti(){
+  for(let i=0;i<25;i++){
+    const conf=document.createElement('div');
+    conf.className='confetti';
+    conf.style.left=Math.random()*window.innerWidth+'px';
+    conf.style.backgroundColor=`hsl(${Math.random()*360},70%,60%)`;
+    conf.style.animationDuration=(Math.random()*2+2)+'s';
+    conf.style.width=Math.random()*10+5+'px';
+    conf.style.height=conf.style.width;
+    document.body.appendChild(conf);
+    setTimeout(()=>conf.remove(),3000);
+  }
+}
+</script>
+</body>
+</html>
